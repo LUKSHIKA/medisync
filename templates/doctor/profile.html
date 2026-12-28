@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Profile Settings – MediSync Healthcare{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Doctor Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-profile">
+      <img src="{{ url_for('static', filename='images/avatars/' + (doctor.profile_image or 'default-doctor.svg')) }}" alt="Doctor" class="sidebar-avatar">
+      <div class="sidebar-user-info">
+        <h4>{{ doctor.full_name }}</h4>
+        <span>{{ doctor.specialization }}</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="{{ url_for('doctor_dashboard') }}" class="sidebar-link">
+          <span class="icon">📊</span> Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('doctor_appointments') }}" class="sidebar-link">
+          <span class="icon">📅</span> Manage Appointments
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('doctor_availability') }}" class="sidebar-link">
+          <span class="icon">⏰</span> Availability Slots
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('doctor_profile_edit') }}" class="sidebar-link active">
+          <span class="icon">👤</span> Edit Profile
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm" style="width: 100%;">
+        🚪 Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <h1>Doctor Profile Settings</h1>
+        <p>Update your clinical credentials, consultation fees, and practice details visible to patients.</p>
+      </div>
+    </div>
+
+    <div class="card" style="max-width: 800px;">
+      <form action="{{ url_for('doctor_profile_edit') }}" method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="full_name" class="form-control" value="{{ doctor.full_name }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address (Read-only)</label>
+            <input type="email" class="form-control" value="{{ doctor.email }}" disabled style="background: var(--slate-100);">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Phone Contact *</label>
+            <input type="tel" name="phone" class="form-control" value="{{ doctor.phone }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Specialization *</label>
+            <select name="specialization" class="form-select" required>
+              <option value="Cardiology" {% if doctor.specialization == 'Cardiology' %}selected{% endif %}>Cardiology</option>
+              <option value="Neurology" {% if doctor.specialization == 'Neurology' %}selected{% endif %}>Neurology</option>
+              <option value="Pediatrics" {% if doctor.specialization == 'Pediatrics' %}selected{% endif %}>Pediatrics</option>
+              <option value="Orthopedics" {% if doctor.specialization == 'Orthopedics' %}selected{% endif %}>Orthopedics</option>
+              <option value="Dermatology" {% if doctor.specialization == 'Dermatology' %}selected{% endif %}>Dermatology</option>
+              <option value="General Medicine" {% if doctor.specialization == 'General Medicine' %}selected{% endif %}>General Medicine</option>
+              <option value="Psychiatry" {% if doctor.specialization == 'Psychiatry' %}selected{% endif %}>Psychiatry</option>
+              <option value="Gynecology & Obstetrics" {% if doctor.specialization == 'Gynecology & Obstetrics' %}selected{% endif %}>Gynecology &amp; Obstetrics</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Qualifications *</label>
+            <input type="text" name="qualification" class="form-control" value="{{ doctor.qualification }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Experience (Years) *</label>
+            <input type="number" name="experience_years" class="form-control" min="1" max="50" value="{{ doctor.experience_years }}" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Consultation Fee (₹) *</label>
+            <input type="number" name="consultation_fee" class="form-control" min="50" step="50" value="{{ doctor.consultation_fee }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hospital / Clinic Name *</label>
+            <input type="text" name="hospital_clinic" class="form-control" value="{{ doctor.hospital_clinic }}" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Clinic Location / City *</label>
+          <input type="text" name="address" class="form-control" value="{{ doctor.address or '' }}" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Professional Summary &amp; Bio</label>
+          <textarea name="bio" class="form-control" rows="4">{{ doctor.bio or '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-teal btn-lg" style="margin-top: 1rem;">
+          💾 Save Profile Changes
+        </button>
+      </form>
+    </div>
+  </main>
+</div>
+{% endblock %}

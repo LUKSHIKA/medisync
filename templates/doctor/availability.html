@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Availability Slots – Doctor Portal | MediSync{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Doctor Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-profile">
+      <img src="{{ url_for('static', filename='images/avatars/' + (doctor.profile_image or 'default-doctor.svg')) }}" alt="Doctor" class="sidebar-avatar">
+      <div class="sidebar-user-info">
+        <h4>{{ doctor.full_name }}</h4>
+        <span>{{ doctor.specialization }}</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="{{ url_for('doctor_dashboard') }}" class="sidebar-link">
+          <span class="icon">📊</span> Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('doctor_appointments') }}" class="sidebar-link">
+          <span class="icon">📅</span> Manage Appointments
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('doctor_availability') }}" class="sidebar-link active">
+          <span class="icon">⏰</span> Availability Slots
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('doctor_profile_edit') }}" class="sidebar-link">
+          <span class="icon">👤</span> Edit Profile
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm" style="width: 100%;">
+        🚪 Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <h1>Set Working Days &amp; Consultation Time Slots</h1>
+        <p>Define your recurring weekly practice schedule. Patient booking slots are generated dynamically from these rules.</p>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 2rem;" class="hero-grid">
+      <!-- Add New Schedule Form -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Add Availability Window</h3>
+        </div>
+
+        <form action="{{ url_for('doctor_add_availability') }}" method="POST">
+          <div class="form-group">
+            <label class="form-label">Day of Week *</label>
+            <select name="day_of_week" class="form-select" required>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+              <option value="Sunday">Sunday</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Shift Start Time *</label>
+              <input type="time" name="start_time" class="form-control" value="09:00" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Shift End Time *</label>
+              <input type="time" name="end_time" class="form-control" value="13:00" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Slot Duration per Patient *</label>
+            <select name="slot_duration" class="form-select" required>
+              <option value="15">15 Minutes</option>
+              <option value="20">20 Minutes</option>
+              <option value="30" selected>30 Minutes (Recommended)</option>
+              <option value="45">45 Minutes</option>
+              <option value="60">60 Minutes</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-teal btn-lg" style="width: 100%; margin-top: 0.5rem;">
+            ➕ Save Availability Schedule
+          </button>
+        </form>
+      </div>
+
+      <!-- Current Availability Schedules List -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Configured Weekly Schedules</h3>
+          <span class="badge badge-confirmed">{{ schedules|length }} Shift Windows</span>
+        </div>
+
+        {% if schedules %}
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Hours</th>
+                  <th>Slot Size</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in schedules %}
+                  <tr>
+                    <td><strong>{{ s.day_of_week }}</strong></td>
+                    <td>
+                      <span style="font-weight: 600; color: var(--teal-primary);">{{ s.start_time }} – {{ s.end_time }}</span>
+                    </td>
+                    <td>{{ s.slot_duration_minutes }} mins</td>
+                    <td>
+                      {% if s.is_active %}
+                        <span class="badge badge-confirmed">Active</span>
+                      {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <form action="{{ url_for('doctor_delete_availability') }}" method="POST" onsubmit="return confirm('Remove this availability schedule window?');" style="display: inline;">
+                        <input type="hidden" name="availability_id" value="{{ s.id }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">🗑️ Delete</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div style="text-align: center; padding: 3rem 1rem; color: var(--slate-500);">
+            <p style="font-size: 2rem; margin-bottom: 0.5rem;">⏰</p>
+            <p>No availability schedules configured yet.</p>
+            <p style="font-size: 0.85rem;">Add your working days on the left so patients can book appointments with you.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

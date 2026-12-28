@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bgDef" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="100%" stop-color="#f0fdfa" />
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="url(#bgDef)" stroke="#0d9488" stroke-width="3"/>
+  <path d="M45 185 C45 140 70 130 100 130 C130 130 155 140 155 185 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="100" cy="85" r="32" fill="#cbd5e1"/>
+  <!-- Medical Cross on Lapel -->
+  <rect x="97" y="145" width="6" height="18" fill="#0d9488" rx="2"/>
+  <rect x="91" y="151" width="18" height="6" fill="#0d9488" rx="2"/>
+  <path d="M75 132 C75 160 85 170 95 172" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M125 132 C125 160 115 170 105 172" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="100" cy="173" r="5" fill="#0284c7"/>
+</svg>

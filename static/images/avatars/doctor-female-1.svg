@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bgFem1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ccfbf1" />
+      <stop offset="100%" stop-color="#e0f2fe" />
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="url(#bgFem1)" stroke="#0d9488" stroke-width="3"/>
+  <!-- Hair Back -->
+  <path d="M60 90 C60 50 140 50 140 90 C145 125 140 160 135 170 C130 145 125 130 120 120 C110 120 90 120 80 120 C75 130 70 145 65 170 C60 160 55 125 60 90 Z" fill="#331e11"/>
+  <!-- Body / Doctor Coat -->
+  <path d="M42 185 C42 145 68 132 100 132 C132 132 158 145 158 185 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <polygon points="90,132 110,132 105,170 95,170" fill="#0d9488" />
+  <!-- Stethoscope -->
+  <path d="M78 134 C78 165 86 175 94 177" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M122 134 C122 165 114 175 106 177" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="100" cy="180" r="6" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+  <!-- Neck -->
+  <rect x="88" y="108" width="24" height="26" rx="5" fill="#fde68a" />
+  <!-- Head -->
+  <ellipse cx="100" cy="92" rx="28" ry="32" fill="#fde68a" />
+  <!-- Hair Front -->
+  <path d="M68 85 C70 60 85 52 100 52 C115 52 130 60 132 85 C120 70 110 65 100 68 C88 65 78 70 68 85 Z" fill="#451a03"/>
+  <!-- Eyes -->
+  <circle cx="89" cy="90" r="3.2" fill="#1e293b"/>
+  <circle cx="111" cy="90" r="3.2" fill="#1e293b"/>
+  <!-- Eyelashes -->
+  <path d="M85 86 L88 88" stroke="#1e293b" stroke-width="1.5"/>
+  <path d="M115 86 L112 88" stroke="#1e293b" stroke-width="1.5"/>
+  <!-- Smile -->
+  <path d="M92 104 Q100 112 108 104" fill="none" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment with {{ doctor.full_name }} – MediSync{% endblock %}
+
+{% block content %}
+<section style="background: linear-gradient(135deg, var(--teal-bg) 0%, var(--blue-bg) 100%); padding: 3rem 0; border-bottom: 1px solid var(--slate-200);">
+  <div class="container">
+    <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+      <span class="badge badge-confirmed" style="margin-bottom: 0.5rem;">Instant Scheduling</span>
+      <h1 style="font-size: 2.25rem; font-weight: 800; color: var(--slate-900);">Schedule Your Medical Consultation</h1>
+      <p style="color: var(--slate-600); font-size: 1rem; margin-top: 0.25rem;">
+        Choose your preferred date, pick an available time slot, and specify consultation mode.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section style="padding: 3.5rem 0;">
+  <div class="container" style="max-width: 850px;">
+    <div class="card" style="box-shadow: var(--shadow-xl); border-radius: var(--radius-lg); padding: 2.5rem;">
+      <!-- Doctor Summary Header Card -->
+      <div style="display: flex; gap: 1.5rem; align-items: center; padding-bottom: 1.75rem; border-bottom: 1px solid var(--slate-200); margin-bottom: 2rem; flex-wrap: wrap;">
+        <img src="{{ url_for('static', filename='images/avatars/' + (doctor.profile_image or 'default-doctor.svg')) }}" alt="{{ doctor.full_name }}" style="width: 84px; height: 84px; border-radius: 50%; border: 3px solid var(--teal-soft); object-fit: cover;">
+        <div style="flex-grow: 1;">
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--slate-900);">{{ doctor.full_name }}</h2>
+          <span class="specialty-badge">{{ doctor.specialization }}</span>
+          <p style="font-size: 0.875rem; color: var(--slate-600); margin-top: 0.25rem;">
+            🏥 {{ doctor.hospital_clinic }} • 🎓 {{ doctor.qualification }}
+          </p>
+        </div>
+        <div style="text-align: right;">
+          <span style="font-size: 0.8rem; font-weight: 600; color: var(--slate-400); text-transform: uppercase;">Consultation Fee</span>
+          <div class="fee-tag" style="font-size: 1.5rem; color: var(--teal-primary);">
+            ₹{{ "%.2f"|format(doctor.consultation_fee) }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Form -->
+      <form action="{{ url_for('book_appointment', doctor_id=doctor.id) }}" method="POST" id="bookingForm">
+        <input type="hidden" id="doctorId" value="{{ doctor.id }}">
+        <input type="hidden" name="appointment_time" id="selectedTime" required>
+
+        <!-- 1. Consultation Type -->
+        <div class="form-group">
+          <label class="form-label" style="font-size: 0.95rem;">1. Select Consultation Mode *</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <label style="border: 2px solid var(--slate-200); border-radius: var(--radius-md); padding: 1rem; cursor: pointer; display: flex; align-items: center; gap: 0.75rem; transition: var(--transition);" id="modeOfflineLabel">
+              <input type="radio" name="consultation_type" value="Offline" checked onchange="updateModeUI(this)">
+              <div>
+                <strong style="color: var(--slate-900); display: block;">🏥 In-Clinic Physical Visit</strong>
+                <small style="color: var(--slate-500); font-size: 0.8rem;">Evaluation at doctor's clinic</small>
+              </div>
+            </label>
+
+            <label style="border: 2px solid var(--slate-200); border-radius: var(--radius-md); padding: 1rem; cursor: pointer; display: flex; align-items: center; gap: 0.75rem; transition: var(--transition);" id="modeOnlineLabel">
+              <input type="radio" name="consultation_type" value="Online" onchange="updateModeUI(this)">
+              <div>
+                <strong style="color: var(--slate-900); display: block;">🎥 Online Tele-Consultation</strong>
+                <small style="color: var(--slate-500); font-size: 0.8rem;">Encrypted HD video room</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. Date Picker -->
+        <div class="form-group" style="margin-top: 1.5rem;">
+          <label class="form-label" style="font-size: 0.95rem;">2. Select Appointment Date *</label>
+          <input type="date" name="appointment_date" id="appointmentDate" class="form-control" style="font-size: 1.05rem; padding: 0.85rem;" required>
+          <small style="color: var(--slate-500); display: block; margin-top: 0.35rem;">
+            Doctor availability: <strong>{{ available_days_str or 'Regular business days' }}</strong>
+          </small>
+        </div>
+
+        <!-- 3. Dynamic Slots Picker with Double-Booking Prevention -->
+        <div class="form-group" style="margin-top: 1.5rem;">
+          <label class="form-label" style="font-size: 0.95rem;">3. Select Available Time Slot *</label>
+          <div id="slotStatusText" style="margin-bottom: 0.75rem; font-size: 0.9rem;">
+            <span style="color: var(--slate-500);">👉 Please choose a date above to display available doctor slots.</span>
+          </div>
+          
+          <div id="slotsContainer" class="slots-container">
+            <!-- Dynamic Slot Pills Rendered by booking.js -->
+          </div>
+        </div>
+
+        <!-- 4. Symptoms / Reason for Visit -->
+        <div class="form-group" style="margin-top: 1.75rem;">
+          <label class="form-label" style="font-size: 0.95rem;">4. Symptoms &amp; Reason for Visit *</label>
+          <textarea name="symptoms" class="form-control" rows="3" placeholder="Briefly describe your symptoms, duration, or medical questions to help the doctor prepare..." required></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <div style="margin-top: 2rem;">
+          <button type="submit" id="bookSubmitBtn" class="btn btn-primary btn-lg" style="width: 100%; font-size: 1.1rem;" disabled>
+            🔒 Confirm &amp; Generate Appointment Slip
+          </button>
+          <p style="text-align: center; font-size: 0.8rem; color: var(--slate-500); margin-top: 0.5rem;">
+            ✓ Real-time slot locking guarantees zero double-booking. Free cancellation up to appointment time.
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+<script>
+function updateModeUI(radio) {
+  const offLabel = document.getElementById('modeOfflineLabel');
+  const onLabel = document.getElementById('modeOnlineLabel');
+  if (radio.value === 'Online') {
+    onLabel.style.borderColor = 'var(--blue-primary)';
+    onLabel.style.backgroundColor = 'var(--blue-bg)';
+    offLabel.style.borderColor = 'var(--slate-200)';
+    offLabel.style.backgroundColor = 'var(--white)';
+  } else {
+    offLabel.style.borderColor = 'var(--teal-primary)';
+    offLabel.style.backgroundColor = 'var(--teal-bg)';
+    onLabel.style.borderColor = 'var(--slate-200)';
+    onLabel.style.backgroundColor = 'var(--white)';
+  }
+}
+</script>
+{% endblock %}

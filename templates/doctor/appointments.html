@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Appointments – Doctor Portal | MediSync{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Doctor Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-profile">
+      <img src="{{ url_for('static', filename='images/avatars/' + (doctor.profile_image or 'default-doctor.svg')) }}" alt="Doctor" class="sidebar-avatar">
+      <div class="sidebar-user-info">
+        <h4>{{ doctor.full_name }}</h4>
+        <span>{{ doctor.specialization }}</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="{{ url_for('doctor_dashboard') }}" class="sidebar-link">
+          <span class="icon">📊</span> Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('doctor_appointments') }}" class="sidebar-link active">
+          <span class="icon">📅</span> Manage Appointments
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('doctor_availability') }}" class="sidebar-link">
+          <span class="icon">⏰</span> Availability Slots
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('doctor_profile_edit') }}" class="sidebar-link">
+          <span class="icon">👤</span> Edit Profile
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm" style="width: 100%;">
+        🚪 Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <h1>All Patient Consultations</h1>
+        <p>Review booking records, approve incoming visits, and issue clinical prescriptions.</p>
+      </div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--slate-200); padding-bottom: 0.5rem; flex-wrap: wrap;">
+      <a href="{{ url_for('doctor_appointments') }}" class="btn {% if not current_filter %}btn-teal{% else %}btn-light{% endif %} btn-sm">All ({{ counts.all }})</a>
+      <a href="{{ url_for('doctor_appointments', filter='pending') }}" class="btn {% if current_filter == 'pending' %}btn-teal{% else %}btn-light{% endif %} btn-sm">Pending ({{ counts.pending }})</a>
+      <a href="{{ url_for('doctor_appointments', filter='confirmed') }}" class="btn {% if current_filter == 'confirmed' %}btn-teal{% else %}btn-light{% endif %} btn-sm">Confirmed ({{ counts.confirmed }})</a>
+      <a href="{{ url_for('doctor_appointments', filter='completed') }}" class="btn {% if current_filter == 'completed' %}btn-teal{% else %}btn-light{% endif %} btn-sm">Completed ({{ counts.completed }})</a>
+      <a href="{{ url_for('doctor_appointments', filter='cancelled') }}" class="btn {% if current_filter == 'cancelled' %}btn-teal{% else %}btn-light{% endif %} btn-sm">Cancelled/Rejected ({{ counts.cancelled }})</a>
+    </div>
+
+    <!-- Appointments Table -->
+    <div class="card">
+      {% if appointments %}
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Patient Name</th>
+                <th>Date &amp; Time</th>
+                <th>Type</th>
+                <th>Symptoms / Notes</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for apt in appointments %}
+                <tr>
+                  <td><code>{{ apt.appointment_number }}</code></td>
+                  <td>
+                    <strong>{{ apt.patient_name }}</strong><br>
+                    <small style="color: var(--slate-500);">{{ apt.patient_gender }} • Blood: {{ apt.patient_blood }}</small><br>
+                    <small style="color: var(--slate-600);">📞 {{ apt.patient_phone }}</small>
+                  </td>
+                  <td>
+                    {{ apt.appointment_date }}<br>
+                    <strong style="color: var(--teal-primary);">{{ apt.appointment_time }}</strong>
+                  </td>
+                  <td>
+                    <span class="badge {% if apt.consultation_type == 'Online' %}badge-online{% else %}badge-offline{% endif %}">
+                      {{ apt.consultation_type }}
+                    </span>
+                  </td>
+                  <td style="max-width: 250px;">
+                    <p style="font-size: 0.85rem; color: var(--slate-700); margin-bottom: 0.25rem;">
+                      <strong>Symptoms:</strong> {{ apt.symptoms or 'General consultation' }}
+                    </p>
+                    {% if apt.prescription_notes %}
+                      <div style="background: var(--teal-bg); padding: 0.4rem; border-radius: 4px; font-size: 0.8rem; color: var(--teal-dark);">
+                        <strong>Rx:</strong> {{ apt.prescription_notes }}
+                      </div>
+                    {% endif %}
+                    {% if apt.rejection_reason %}
+                      <div style="background: var(--danger-bg); padding: 0.4rem; border-radius: 4px; font-size: 0.8rem; color: var(--danger);">
+                        <strong>Note:</strong> {{ apt.rejection_reason }}
+                      </div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="badge {% if apt.status == 'Confirmed' %}badge-confirmed{% elif apt.status == 'Pending' %}badge-pending{% elif apt.status == 'Completed' %}badge-completed{% else %}badge-cancelled{% endif %}">
+                      {{ apt.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                      {% if apt.status == 'Pending' %}
+                        <form action="{{ url_for('doctor_update_status') }}" method="POST" style="display: inline;">
+                          <input type="hidden" name="appointment_id" value="{{ apt.id }}">
+                          <input type="hidden" name="action" value="accept">
+                          <button type="submit" class="btn btn-teal btn-sm" style="width: 100%;">Accept</button>
+                        </form>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="openRejectModal('{{ apt.id }}', '{{ apt.patient_name }}')">
+                          Decline
+                        </button>
+                      {% endif %}
+
+                      {% if apt.status == 'Confirmed' %}
+                        {% if apt.consultation_type == 'Online' and apt.meeting_link %}
+                          <a href="{{ apt.meeting_link }}" target="_blank" class="btn btn-primary btn-sm">
+                            🎥 Join Call
+                          </a>
+                        {% endif %}
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openCompleteModal('{{ apt.id }}', '{{ apt.patient_name }}', '{{ apt.prescription_notes or '' }}')">
+                          📝 Complete &amp; Rx
+                        </button>
+                      {% endif %}
+
+                      {% if apt.status == 'Completed' %}
+                        <button type="button" class="btn btn-light btn-sm" onclick="openCompleteModal('{{ apt.id }}', '{{ apt.patient_name }}', '{{ apt.prescription_notes or '' }}')">
+                          ✏️ Update Rx
+                        </button>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div style="text-align: center; padding: 3rem; color: var(--slate-500);">
+          <p style="font-size: 2rem; margin-bottom: 0.5rem;">📋</p>
+          <p>No appointments found in this view.</p>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+<!-- Modal: Doctor Reject Request -->
+<div class="modal-backdrop" id="rejectModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="font-size: 1.15rem; color: var(--slate-900);">Decline Appointment Request</h3>
+      <button class="alert-close" onclick="closeModal('rejectModal')">&times;</button>
+    </div>
+    <form action="{{ url_for('doctor_update_status') }}" method="POST">
+      <div class="modal-body">
+        <input type="hidden" name="appointment_id" id="rejectAppointmentId">
+        <input type="hidden" name="action" value="reject">
+        <p style="color: var(--slate-700); margin-bottom: 1rem;">
+          Decline appointment request from <strong id="rejectPatientName"></strong>?
+        </p>
+        <div class="form-group">
+          <label class="form-label">Reason for declining *</label>
+          <input type="text" name="reason" class="form-control" placeholder="e.g. Schedule emergency, out of clinic" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('rejectModal')">Cancel</button>
+        <button type="submit" class="btn btn-danger">Decline Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Complete & Add Prescription -->
+<div class="modal-backdrop" id="completeModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="font-size: 1.15rem; color: var(--slate-900);">Consultation Summary &amp; Prescription</h3>
+      <button class="alert-close" onclick="closeModal('completeModal')">&times;</button>
+    </div>
+    <form action="{{ url_for('doctor_update_status') }}" method="POST">
+      <div class="modal-body">
+        <input type="hidden" name="appointment_id" id="completeAppointmentId">
+        <input type="hidden" name="action" value="complete">
+        <p style="color: var(--slate-700); margin-bottom: 1rem;">
+          Patient: <strong id="completePatientName"></strong>
+        </p>
+        <div class="form-group">
+          <label class="form-label">Doctor's Diagnosis &amp; Prescription Notes *</label>
+          <textarea name="prescription_notes" id="prescriptionNotes" class="form-control" rows="5" placeholder="Enter clinical diagnosis, prescribed medication (dosage, timings), dietary recommendations or follow-up instructions..." required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('completeModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Notes &amp; Complete</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

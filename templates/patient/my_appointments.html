@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments – MediSync Healthcare{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Patient Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-profile">
+      <img src="{{ url_for('static', filename='images/avatars/default-patient.svg') }}" alt="Patient" class="sidebar-avatar">
+      <div class="sidebar-user-info">
+        <h4>{{ session.get('user_name', 'Patient') }}</h4>
+        <span>Patient Account</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="{{ url_for('patient_dashboard') }}" class="sidebar-link">
+          <span class="icon">📊</span> Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('patient_appointments') }}" class="sidebar-link active">
+          <span class="icon">📅</span> My Appointments
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('search_doctors') }}" class="sidebar-link">
+          <span class="icon">🔍</span> Find &amp; Book Doctor
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm" style="width: 100%;">
+        🚪 Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <h1>My Healthcare Appointments</h1>
+        <p>Review booking status, reschedule visits, cancel appointments, or access doctor prescriptions.</p>
+      </div>
+      <a href="{{ url_for('search_doctors') }}" class="btn btn-primary">
+        ➕ Book Another Doctor
+      </a>
+    </div>
+
+    <!-- Appointment Filter Tabs -->
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--slate-200); padding-bottom: 0.5rem; flex-wrap: wrap;">
+      <a href="{{ url_for('patient_appointments') }}" class="btn {% if not current_filter %}btn-teal{% else %}btn-light{% endif %} btn-sm">All ({{ counts.all }})</a>
+      <a href="{{ url_for('patient_appointments', filter='upcoming') }}" class="btn {% if current_filter == 'upcoming' %}btn-teal{% else %}btn-light{% endif %} btn-sm">Upcoming ({{ counts.upcoming }})</a>
+      <a href="{{ url_for('patient_appointments', filter='completed') }}" class="btn {% if current_filter == 'completed' %}btn-teal{% else %}btn-light{% endif %} btn-sm">Completed ({{ counts.completed }})</a>
+      <a href="{{ url_for('patient_appointments', filter='cancelled') }}" class="btn {% if current_filter == 'cancelled' %}btn-teal{% else %}btn-light{% endif %} btn-sm">Cancelled ({{ counts.cancelled }})</a>
+    </div>
+
+    <!-- Appointments Cards / Table -->
+    {% if appointments %}
+      <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+        {% for apt in appointments %}
+          <div class="card" style="border-left: 5px solid {% if apt.status == 'Confirmed' %}var(--teal-primary){% elif apt.status == 'Pending' %}var(--warning){% elif apt.status == 'Completed' %}var(--blue-primary){% else %}var(--danger){% endif %};">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+              
+              <!-- Doctor & Booking Info -->
+              <div style="display: flex; gap: 1rem; align-items: center;">
+                <img src="{{ url_for('static', filename='images/avatars/' + (apt.doctor_image or 'default-doctor.svg')) }}" alt="Doctor" style="width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--slate-200); object-fit: cover;">
+                <div>
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <h3 style="font-size: 1.15rem; color: var(--slate-900);">{{ apt.doctor_name }}</h3>
+                    <span class="specialty-badge" style="font-size: 0.75rem;">{{ apt.specialization }}</span>
+                  </div>
+                  <p style="font-size: 0.85rem; color: var(--slate-600); margin-top: 0.2rem;">
+                    Booking Reference: <code>{{ apt.appointment_number }}</code>
+                  </p>
+                  <p style="font-size: 0.85rem; color: var(--slate-500);">
+                    🏥 {{ apt.hospital_clinic }} • 📍 {{ apt.doctor_address }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Date & Mode Details -->
+              <div style="text-align: right;">
+                <span class="badge {% if apt.status == 'Confirmed' %}badge-confirmed{% elif apt.status == 'Pending' %}badge-pending{% elif apt.status == 'Completed' %}badge-completed{% else %}badge-cancelled{% endif %}" style="font-size: 0.825rem;">
+                  ● {{ apt.status }}
+                </span>
+                <p style="font-size: 1.1rem; font-weight: 700; color: var(--slate-900); margin-top: 0.4rem;">
+                  🗓️ {{ apt.appointment_date }}
+                </p>
+                <p style="font-size: 0.95rem; font-weight: 600; color: var(--teal-primary);">
+                  ⏰ {{ apt.appointment_time }}
+                </p>
+                <span class="badge {% if apt.consultation_type == 'Online' %}badge-online{% else %}badge-offline{% endif %}" style="margin-top: 0.25rem;">
+                  {{ apt.consultation_type }} Consultation
+                </span>
+              </div>
+            </div>
+
+            <!-- Symptoms & Prescription Notes -->
+            <div style="background: var(--slate-50); border-radius: var(--radius-md); padding: 0.85rem 1rem; margin-top: 1rem; border: 1px solid var(--slate-100);">
+              <p style="font-size: 0.875rem; color: var(--slate-700);">
+                <strong>Patient Symptoms / Reason:</strong> {{ apt.symptoms or 'General consultation' }}
+              </p>
+              {% if apt.prescription_notes %}
+                <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--slate-300);">
+                  <strong style="color: var(--teal-dark); font-size: 0.875rem;">📋 Doctor Diagnosis &amp; Prescription:</strong>
+                  <p style="font-size: 0.9rem; color: var(--slate-800); margin-top: 0.2rem; white-space: pre-line;">{{ apt.prescription_notes }}</p>
+                </div>
+              {% endif %}
+              {% if apt.rejection_reason %}
+                <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed #fecaca; color: var(--danger); font-size: 0.875rem;">
+                  <strong>Cancellation/Rejection Note:</strong> {{ apt.rejection_reason }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Action Buttons Footer -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--slate-100); flex-wrap: wrap; gap: 0.75rem;">
+              <div>
+                <button type="button" class="btn btn-light btn-sm" onclick="showSlipModal('slip_{{ apt.id }}')">
+                  📄 View Appointment Slip
+                </button>
+              </div>
+
+              <div style="display: flex; gap: 0.5rem;">
+                {% if apt.consultation_type == 'Online' and apt.meeting_link and apt.status in ('Confirmed', 'Pending') %}
+                  <a href="{{ apt.meeting_link }}" target="_blank" class="btn btn-primary btn-sm">
+                    🎥 Join Tele-Consultation
+                  </a>
+                {% endif %}
+
+                {% if apt.status in ('Confirmed', 'Pending') %}
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="openRescheduleModal('{{ apt.id }}', '{{ apt.appointment_number }}', '{{ apt.doctor_id }}', '{{ apt.doctor_name }}')">
+                    🔄 Reschedule
+                  </button>
+
+                  <button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmCancelAppointment('{{ apt.id }}', '{{ apt.appointment_number }}')">
+                    ❌ Cancel
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Hidden Printable Slip Element -->
+            <div id="slip_{{ apt.id }}" style="display: none;">
+              <div class="appointment-slip">
+                <div class="slip-header">
+                  <h2>MediSync Health Network</h2>
+                  <p style="color: var(--slate-500); font-size: 0.85rem;">Official Digital Appointment Confirmation Slip</p>
+                  <div class="slip-number">{{ apt.appointment_number }}</div>
+                </div>
+
+                <div class="slip-details-grid">
+                  <div class="slip-field">
+                    <label>Patient Name</label>
+                    <p>{{ session.get('user_name', 'Patient') }}</p>
+                  </div>
+                  <div class="slip-field">
+                    <label>Consulting Doctor</label>
+                    <p>{{ apt.doctor_name }} ({{ apt.specialization }})</p>
+                  </div>
+                  <div class="slip-field">
+                    <label>Appointment Date</label>
+                    <p>{{ apt.appointment_date }}</p>
+                  </div>
+                  <div class="slip-field">
+                    <label>Appointment Time</label>
+                    <p>{{ apt.appointment_time }}</p>
+                  </div>
+                  <div class="slip-field">
+                    <label>Consultation Mode</label>
+                    <p>{{ apt.consultation_type }}</p>
+                  </div>
+                  <div class="slip-field">
+                    <label>Hospital / Clinic</label>
+                    <p>{{ apt.hospital_clinic }}</p>
+                  </div>
+                  <div class="slip-field">
+                    <label>Clinic Address</label>
+                    <p>{{ apt.doctor_address }}</p>
+                  </div>
+                  <div class="slip-field">
+                    <label>Consultation Status</label>
+                    <p>{{ apt.status }}</p>
+                  </div>
+                </div>
+
+                <div style="background: var(--slate-50); padding: 1rem; border-radius: var(--radius-md); font-size: 0.85rem; color: var(--slate-600); margin-bottom: 1rem;">
+                  <strong>Important Instructions:</strong>
+                  <ul style="margin-left: 1.25rem; margin-top: 0.25rem;">
+                    <li>Please arrive 15 minutes before scheduled slot for in-clinic visits.</li>
+                    <li>For online tele-consultation, click the video link inside your dashboard.</li>
+                    <li>Bring any relevant prior medical prescriptions or diagnostic reports.</li>
+                  </ul>
+                </div>
+
+                <div style="text-align: center; font-size: 0.8rem; color: var(--slate-400);">
+                  Generated by MediSync Smart Healthcare System • Helpline: 1800-123-HEALTH
+                </div>
+              </div>
+            </div>
+
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card" style="text-align: center; padding: 4rem 1rem;">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">📅</div>
+        <h3 style="color: var(--slate-800); font-size: 1.35rem;">No appointments found</h3>
+        <p style="color: var(--slate-500); margin-top: 0.25rem;">You do not have any appointments under this category.</p>
+        <a href="{{ url_for('search_doctors') }}" class="btn btn-primary" style="margin-top: 1.25rem;">Find a Doctor &amp; Book Now</a>
+      </div>
+    {% endif %}
+  </main>
+</div>
+
+<!-- Modal: Cancel Appointment Confirmation -->
+<div class="modal-backdrop" id="cancelModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="font-size: 1.15rem; color: var(--slate-900);">Confirm Appointment Cancellation</h3>
+      <button class="alert-close" onclick="closeModal('cancelModal')">&times;</button>
+    </div>
+    <form action="{{ url_for('cancel_appointment') }}" method="POST">
+      <div class="modal-body">
+        <input type="hidden" name="appointment_id" id="cancelAppointmentId">
+        <p style="color: var(--slate-700); margin-bottom: 1rem;">
+          Are you sure you want to cancel booking <strong id="cancelAppointmentNum"></strong>? The slot will immediately be made available for other patients.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Cancellation Reason (Optional)</label>
+          <input type="text" name="reason" class="form-control" placeholder="e.g. Schedule conflict, feeling better">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('cancelModal')">Keep Appointment</button>
+        <button type="submit" class="btn btn-danger">Yes, Cancel Appointment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Reschedule Appointment -->
+<div class="modal-backdrop" id="rescheduleModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="font-size: 1.15rem; color: var(--slate-900);">Reschedule Appointment</h3>
+      <button class="alert-close" onclick="closeModal('rescheduleModal')">&times;</button>
+    </div>
+    <form action="{{ url_for('reschedule_appointment') }}" method="POST">
+      <div class="modal-body">
+        <input type="hidden" name="appointment_id" id="rescheduleAppointmentId">
+        <input type="hidden" id="rescheduleDoctorId">
+        <input type="hidden" name="new_time" id="rescheduleTime" required>
+
+        <p style="color: var(--slate-600); font-size: 0.9rem; margin-bottom: 1rem;">
+          Rescheduling booking <strong id="rescheduleAppointmentNum"></strong> with <strong id="rescheduleDoctorName"></strong>.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Select New Date *</label>
+          <input type="date" name="new_date" id="rescheduleDate" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Select New Available Time Slot *</label>
+          <div id="rescheduleSlots" class="slots-container">
+            <p style="color: var(--slate-500); font-size: 0.85rem;">Select a new appointment date above.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('rescheduleModal')">Cancel</button>
+        <button type="submit" id="rescheduleSubmitBtn" class="btn btn-primary" disabled>Confirm Reschedule</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: View Printable Slip -->
+<div class="modal-backdrop" id="viewSlipModal">
+  <div class="modal-box" style="max-width: 700px;">
+    <div class="modal-header">
+      <h3 style="font-size: 1.15rem; color: var(--slate-900);">Appointment Slip</h3>
+      <button class="alert-close" onclick="closeModal('viewSlipModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="slipModalBody" style="max-height: 500px; overflow-y: auto;">
+      <!-- Content cloned dynamically -->
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-light" onclick="closeModal('viewSlipModal')">Close</button>
+      <button type="button" class="btn btn-primary" onclick="printModalSlip()">🖨️ Print Slip</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+function showSlipModal(slipId) {
+  const source = document.getElementById(slipId);
+  const target = document.getElementById('slipModalBody');
+  if (source && target) {
+    target.innerHTML = source.innerHTML;
+    openModal('viewSlipModal');
+  }
+}
+
+function printModalSlip() {
+  const content = document.getElementById('slipModalBody').innerHTML;
+  const printWindow = window.open('', '', 'height=600,width=800');
+  printWindow.document.write('<html><head><title>MediSync Appointment Slip</title>');
+  printWindow.document.write('<link rel="stylesheet" href="{{ url_for("static", filename="css/style.css") }}">');
+  printWindow.document.write('<link rel="stylesheet" href="{{ url_for("static", filename="css/dashboard.css") }}">');
+  printWindow.document.write('</head><body style="background: white; padding: 20px;">');
+  printWindow.document.write(content);
+  printWindow.document.write('</body></html>');
+  printWindow.document.close();
+  printWindow.focus();
+  setTimeout(() => {
+    printWindow.print();
+    printWindow.close();
+  }, 500);
+}
+</script>
+{% endblock %}

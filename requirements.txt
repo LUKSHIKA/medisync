@@ -1,0 +1,7 @@
+# MediSync – Smart Healthcare Appointment System Dependencies
+Flask>=3.0.0
+Werkzeug>=3.0.0
+PyMySQL>=1.1.0
+cryptography>=41.0.0
+python-dotenv>=1.0.0
+gunicorn>=22.0.0

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Control Center – MediSync Healthcare{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Admin Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-profile">
+      <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--slate-900); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+        ⚙️
+      </div>
+      <div class="sidebar-user-info">
+        <h4>{{ session.get('user_name', 'System Admin') }}</h4>
+        <span style="color: var(--blue-primary);">Master Admin</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link active">
+          <span class="icon">📊</span> Overview
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('admin_doctors') }}" class="sidebar-link">
+          <span class="icon">🩺</span> Manage Doctors
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('admin_patients') }}" class="sidebar-link">
+          <span class="icon">👥</span> Manage Patients
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('admin_appointments') }}" class="sidebar-link">
+          <span class="icon">📅</span> All Appointments
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm" style="width: 100%;">
+        🚪 Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <h1>MediSync Administrative Control Center</h1>
+        <p>Monitor platform statistics, doctor verifications, patient accounts, and system-wide appointments.</p>
+      </div>
+    </div>
+
+    <!-- Platform Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon teal">👥</div>
+        <div class="stat-info">
+          <h3>{{ stats.total_patients }}</h3>
+          <p>Registered Patients</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon blue">🩺</div>
+        <div class="stat-info">
+          <h3>{{ stats.total_doctors }}</h3>
+          <p>Registered Doctors</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon success">📅</div>
+        <div class="stat-info">
+          <h3>{{ stats.total_appointments }}</h3>
+          <p>Total Appointments</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon warning">⏳</div>
+        <div class="stat-info">
+          <h3>{{ stats.pending_doctors }}</h3>
+          <p>Doctor Approvals Pending</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Hub -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+      <a href="{{ url_for('admin_doctors') }}" class="card" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; padding: 1.25rem;">
+        <span style="font-size: 2rem;">🩺</span>
+        <div>
+          <strong style="color: var(--slate-900); font-size: 1.05rem;">Manage Doctors</strong>
+          <p style="color: var(--slate-500); font-size: 0.825rem;">Approve, activate or modify specialists</p>
+        </div>
+      </a>
+
+      <a href="{{ url_for('admin_patients') }}" class="card" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; padding: 1.25rem;">
+        <span style="font-size: 2rem;">👥</span>
+        <div>
+          <strong style="color: var(--slate-900); font-size: 1.05rem;">Manage Patients</strong>
+          <p style="color: var(--slate-500); font-size: 0.825rem;">View registered patient health profiles</p>
+        </div>
+      </a>
+
+      <a href="{{ url_for('admin_appointments') }}" class="card" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; padding: 1.25rem;">
+        <span style="font-size: 2rem;">📅</span>
+        <div>
+          <strong style="color: var(--slate-900); font-size: 1.05rem;">All Appointments</strong>
+          <p style="color: var(--slate-500); font-size: 0.825rem;">Monitor system-wide bookings</p>
+        </div>
+      </a>
+    </div>
+
+    <!-- Recent Platform Appointments -->
+    <div class="card" style="margin-bottom: 2rem;">
+      <div class="card-header">
+        <h3 class="card-title">Recent System Appointments</h3>
+        <a href="{{ url_for('admin_appointments') }}" style="font-size: 0.85rem; font-weight: 600;">View All ({{ stats.total_appointments }}) &rarr;</a>
+      </div>
+
+      {% if recent_appointments %}
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date &amp; Time</th>
+                <th>Type</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for apt in recent_appointments %}
+                <tr>
+                  <td><code>{{ apt.appointment_number }}</code></td>
+                  <td>
+                    <strong>{{ apt.patient_name }}</strong><br>
+                    <small style="color: var(--slate-500);">{{ apt.patient_phone }}</small>
+                  </td>
+                  <td>
+                    <strong>{{ apt.doctor_name }}</strong><br>
+                    <small style="color: var(--teal-primary);">{{ apt.specialization }}</small>
+                  </td>
+                  <td>
+                    {{ apt.appointment_date }}<br>
+                    <small>{{ apt.appointment_time }}</small>
+                  </td>
+                  <td>
+                    <span class="badge {% if apt.consultation_type == 'Online' %}badge-online{% else %}badge-offline{% endif %}">
+                      {{ apt.consultation_type }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge {% if apt.status == 'Confirmed' %}badge-confirmed{% elif apt.status == 'Pending' %}badge-pending{% elif apt.status == 'Completed' %}badge-completed{% else %}badge-cancelled{% endif %}">
+                      {{ apt.status }}
+                    </span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="padding: 2rem; text-align: center; color: var(--slate-500);">No appointments recorded in system yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Recent Contact Messages -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Recent Contact &amp; Support Inquiries</h3>
+      </div>
+      {% if inquiries %}
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Sender</th>
+                <th>Subject</th>
+                <th>Message</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for inq in inquiries %}
+                <tr>
+                  <td>
+                    <strong>{{ inq.name }}</strong><br>
+                    <small style="color: var(--slate-500);">{{ inq.email }}</small>
+                  </td>
+                  <td><strong>{{ inq.subject }}</strong></td>
+                  <td><small style="color: var(--slate-700);">{{ inq.message }}</small></td>
+                  <td><small style="color: var(--slate-400);">{{ inq.created_at }}</small></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="padding: 2rem; text-align: center; color: var(--slate-500);">No new inquiries.</p>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

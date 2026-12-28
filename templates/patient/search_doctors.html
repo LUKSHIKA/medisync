@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Find &amp; Search Doctors – MediSync Healthcare{% endblock %}
+
+{% block content %}
+<section style="background: linear-gradient(135deg, var(--teal-bg) 0%, var(--blue-bg) 100%); padding: 3rem 0; border-bottom: 1px solid var(--slate-200);">
+  <div class="container">
+    <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+      <span class="badge badge-confirmed" style="margin-bottom: 0.5rem;">Verified Medical Specialists</span>
+      <h1 style="font-size: 2.25rem; font-weight: 800; color: var(--slate-900); margin-bottom: 0.75rem;">
+        Find the Right Doctor for Your Care
+      </h1>
+      <p style="color: var(--slate-600); font-size: 1rem; margin-bottom: 2rem;">
+        Browse verified medical specialists, check available schedules, and book direct in-clinic or online appointments.
+      </p>
+
+      <!-- Search & Filters Container -->
+      <div style="background: var(--white); padding: 1.25rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); border: 1px solid var(--slate-200);">
+        <div style="display: grid; grid-template-columns: 2fr 1.5fr 1fr; gap: 1rem;" class="hero-grid">
+          <div>
+            <input type="text" id="searchQuery" class="form-control" placeholder="🔍 Search doctor name, clinic, or keyword..." value="{{ request.args.get('q', '') }}">
+          </div>
+
+          <div>
+            <select id="specializationFilter" class="form-select">
+              <option value="">All Specializations</option>
+              {% for spec in specializations %}
+                <option value="{{ spec }}" {% if request.args.get('specialization') == spec %}selected{% endif %}>{{ spec }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <select id="sortBy" class="form-select">
+              <option value="recommended">Recommended</option>
+              <option value="fee_asc">Fee: Low to High</option>
+              <option value="fee_desc">Fee: High to Low</option>
+              <option value="exp_desc">Experience</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Doctors Listing Section -->
+<section style="padding: 3.5rem 0; min-height: 500px;">
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+      <h2 style="font-size: 1.35rem; font-weight: 700; color: var(--slate-900);">Available Doctors</h2>
+      <span id="resultCount" class="badge badge-completed">{{ doctors|length }} Doctors available</span>
+    </div>
+
+    <!-- Doctor Cards Grid -->
+    <div class="doctor-cards-grid" id="doctorCardsContainer">
+      {% for doc in doctors %}
+        <div class="doctor-card" 
+             data-name="{{ doc.full_name }}" 
+             data-specialization="{{ doc.specialization }}" 
+             data-hospital="{{ doc.hospital_clinic }}"
+             data-qualification="{{ doc.qualification }}"
+             data-fee="{{ doc.consultation_fee }}"
+             data-exp="{{ doc.experience_years }}">
+          <div class="doctor-card-top">
+            <img src="{{ url_for('static', filename='images/avatars/' + (doc.profile_image or 'default-doctor.svg')) }}" alt="{{ doc.full_name }}" class="doctor-card-avatar">
+            <div class="doctor-card-title">
+              <h3>{{ doc.full_name }}</h3>
+              <span class="specialty-badge">{{ doc.specialization }}</span>
+            </div>
+          </div>
+
+          <div class="doctor-card-details">
+            <p>🎓 <span><strong>{{ doc.qualification }}</strong> ({{ doc.experience_years }} yrs exp)</span></p>
+            <p>🏥 <span>{{ doc.hospital_clinic }}</span></p>
+            <p>📍 <span>{{ doc.address }}</span></p>
+            <p style="margin-top: 0.6rem; color: var(--slate-500); font-size: 0.825rem; line-height: 1.4;">
+              {{ doc.bio[:120] }}{% if doc.bio|length > 120 %}...{% endif %}
+            </p>
+          </div>
+
+          <div class="doctor-card-footer">
+            <div class="fee-tag">₹{{ "%.2f"|format(doc.consultation_fee) }} <small>/ consult</small></div>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="{{ url_for('doctor_profile', doctor_id=doc.id) }}" class="btn btn-light btn-sm">View Profile</a>
+              <a href="{{ url_for('book_appointment', doctor_id=doc.id) }}" class="btn btn-primary btn-sm">Book Slot</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Fallback if No Doctors match filter -->
+    <div id="noResults" style="display: none; text-align: center; padding: 4rem 1rem;">
+      <div style="font-size: 3rem; margin-bottom: 0.5rem;">🔍</div>
+      <h3 style="color: var(--slate-800); font-size: 1.35rem;">No doctors found matching your criteria</h3>
+      <p style="color: var(--slate-500); margin-top: 0.25rem;">Try adjusting your keyword search or choosing a different specialization.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

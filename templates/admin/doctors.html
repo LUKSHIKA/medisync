@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Doctors – Admin Control | MediSync{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Admin Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-profile">
+      <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--slate-900); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+        ⚙️
+      </div>
+      <div class="sidebar-user-info">
+        <h4>{{ session.get('user_name', 'System Admin') }}</h4>
+        <span style="color: var(--blue-primary);">Master Admin</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link">
+          <span class="icon">📊</span> Overview
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('admin_doctors') }}" class="sidebar-link active">
+          <span class="icon">🩺</span> Manage Doctors
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('admin_patients') }}" class="sidebar-link">
+          <span class="icon">👥</span> Manage Patients
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('admin_appointments') }}" class="sidebar-link">
+          <span class="icon">📅</span> All Appointments
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm" style="width: 100%;">
+        🚪 Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <h1>Doctor Management Portal</h1>
+        <p>Review credentials, verify new medical practitioner registrations, and toggle account activation status.</p>
+      </div>
+      <span class="badge badge-confirmed">{{ doctors|length }} Total Doctors</span>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Doctor</th>
+              <th>Specialization</th>
+              <th>Hospital / Clinic</th>
+              <th>Fee</th>
+              <th>Approval</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for doc in doctors %}
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <img src="{{ url_for('static', filename='images/avatars/' + (doc.profile_image or 'default-doctor.svg')) }}" alt="Doctor" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;">
+                    <div>
+                      <strong>{{ doc.full_name }}</strong><br>
+                      <small style="color: var(--slate-500);">{{ doc.email }} • 📞 {{ doc.phone }}</small><br>
+                      <small style="color: var(--slate-600);">🎓 {{ doc.qualification }} ({{ doc.experience_years }} yrs)</small>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="specialty-badge">{{ doc.specialization }}</span></td>
+                <td>
+                  <small>{{ doc.hospital_clinic }}</small><br>
+                  <small style="color: var(--slate-400);">{{ doc.address }}</small>
+                </td>
+                <td><strong>₹{{ "%.2f"|format(doc.consultation_fee) }}</strong></td>
+                <td>
+                  {% if doc.is_approved %}
+                    <span class="badge badge-confirmed">✓ Verified</span>
+                  {% else %}
+                    <span class="badge badge-pending">Pending Review</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if doc.status == 'Active' %}
+                    <span class="badge badge-confirmed">Active</span>
+                  {% else %}
+                    <span class="badge badge-cancelled">Inactive</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                    {% if not doc.is_approved %}
+                      <form action="{{ url_for('admin_doctor_action') }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="doctor_id" value="{{ doc.id }}">
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit" class="btn btn-teal btn-sm">Approve</button>
+                      </form>
+                    {% endif %}
+
+                    <form action="{{ url_for('admin_doctor_action') }}" method="POST" style="display: inline;">
+                      <input type="hidden" name="doctor_id" value="{{ doc.id }}">
+                      <input type="hidden" name="action" value="toggle_status">
+                      <button type="submit" class="btn btn-light btn-sm">
+                        {% if doc.status == 'Active' %}Deactivate{% else %}Activate{% endif %}
+                      </button>
+                    </form>
+
+                    <form action="{{ url_for('admin_doctor_action') }}" method="POST" onsubmit="return confirm('Permanently delete this doctor profile? All corresponding appointments and slots will also be removed.');" style="display: inline;">
+                      <input type="hidden" name="doctor_id" value="{{ doc.id }}">
+                      <input type="hidden" name="action" value="delete">
+                      <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

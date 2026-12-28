@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}MediSync – Smart Healthcare Appointment System | Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section style="background: linear-gradient(135deg, #f0fdfa 0%, #f0f9ff 100%); padding: 4.5rem 0 3.5rem; border-bottom: 1px solid var(--slate-200); position: relative; overflow: hidden;">
+  <div class="container">
+    <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3rem; align-items: center;" class="hero-grid">
+      <!-- Hero Copy -->
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--teal-soft); color: var(--teal-dark); padding: 0.35rem 0.85rem; border-radius: var(--radius-full); font-size: 0.825rem; font-weight: 700; margin-bottom: 1.25rem;">
+          <span>🩺 Smart Healthcare Platform</span> • <span>Zero Double Booking</span>
+        </div>
+        <h1 style="font-size: 2.75rem; font-weight: 800; color: var(--slate-900); line-height: 1.2; margin-bottom: 1.25rem;">
+          Healthcare Made <span style="background: linear-gradient(135deg, var(--teal-primary), #0284c7); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Simple, Fast &amp; Reliable</span>
+        </h1>
+        <p style="font-size: 1.1rem; color: var(--slate-600); line-height: 1.6; margin-bottom: 2rem;">
+          Connect seamlessly with verified doctors, view real-time available time slots, book online or in-clinic consultations, and receive automated reminders — all in one modern platform.
+        </p>
+
+        <!-- Quick Search Bar Widget -->
+        <div style="background: var(--white); padding: 0.75rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); border: 1px solid var(--slate-200); margin-bottom: 1.5rem;">
+          <form action="{{ url_for('search_doctors') }}" method="GET" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 200px;">
+              <input type="text" name="q" class="form-control" placeholder="Search doctor, hospital, or symptoms..." style="border: 1px solid var(--slate-200);">
+            </div>
+            <div style="width: 200px;">
+              <select name="specialization" class="form-select" style="border: 1px solid var(--slate-200);">
+                <option value="">All Specialties</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Neurology">Neurology</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Dermatology">Dermatology</option>
+                <option value="General Medicine">General Medicine</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">🔍 Find Doctor</button>
+          </form>
+        </div>
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;" class="hero-actions">
+          <a href="{{ url_for('search_doctors') }}" class="btn btn-primary btn-lg">📅 Book Appointment Now</a>
+          <a href="{{ url_for('doctor_register') }}" class="btn btn-secondary btn-lg">👨‍⚕️ Join as Doctor</a>
+        </div>
+      </div>
+
+      <!-- Hero Illustration -->
+      <div style="display: flex; justify-content: center; align-items: center;">
+        <img src="{{ url_for('static', filename='images/hero-illustration.svg') }}" alt="Healthcare Scheduling System" style="width: 100%; max-width: 480px; height: auto;">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Bar -->
+<section style="background: var(--white); padding: 2.5rem 0; border-bottom: 1px solid var(--slate-200);">
+  <div class="container">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; text-align: center;">
+      <div>
+        <h3 style="font-size: 2.25rem; font-weight: 800; color: var(--teal-primary);">6+</h3>
+        <p style="color: var(--slate-500); font-weight: 600; font-size: 0.9rem;">Specialized Departments</p>
+      </div>
+      <div>
+        <h3 style="font-size: 2.25rem; font-weight: 800; color: var(--blue-primary);">100%</h3>
+        <p style="color: var(--slate-500); font-weight: 600; font-size: 0.9rem;">Verified Medical Specialists</p>
+      </div>
+      <div>
+        <h3 style="font-size: 2.25rem; font-weight: 800; color: var(--teal-primary);">0%</h3>
+        <p style="color: var(--slate-500); font-weight: 600; font-size: 0.9rem;">Double-Booking Rate</p>
+      </div>
+      <div>
+        <h3 style="font-size: 2.25rem; font-weight: 800; color: var(--blue-primary);">24/7</h3>
+        <p style="color: var(--slate-500); font-weight: 600; font-size: 0.9rem;">Real-time Automated Alerts</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Specializations Section -->
+<section style="padding: 4.5rem 0; background: var(--slate-50);">
+  <div class="container">
+    <div style="text-align: center; max-width: 650px; margin: 0 auto 3rem;">
+      <span class="badge badge-confirmed" style="margin-bottom: 0.75rem;">Medical Specialties</span>
+      <h2 style="font-size: 2rem; font-weight: 800; color: var(--slate-900);">Consult Experienced Doctors Across Disciplines</h2>
+      <p style="color: var(--slate-500); margin-top: 0.5rem;">Access top-rated specialists tailored to your specific healthcare requirements.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1.25rem;">
+      <a href="{{ url_for('search_doctors', specialization='Cardiology') }}" class="card" style="text-align: center; padding: 1.5rem 1rem; border-radius: var(--radius-lg); text-decoration: none;">
+        <div style="font-size: 2.25rem; margin-bottom: 0.75rem;">❤️</div>
+        <h4 style="font-size: 1rem; color: var(--slate-900);">Cardiology</h4>
+        <small style="color: var(--teal-primary); font-weight: 600;">Heart &amp; Vessels</small>
+      </a>
+
+      <a href="{{ url_for('search_doctors', specialization='Neurology') }}" class="card" style="text-align: center; padding: 1.5rem 1rem; border-radius: var(--radius-lg); text-decoration: none;">
+        <div style="font-size: 2.25rem; margin-bottom: 0.75rem;">🧠</div>
+        <h4 style="font-size: 1rem; color: var(--slate-900);">Neurology</h4>
+        <small style="color: var(--teal-primary); font-weight: 600;">Brain &amp; Spine</small>
+      </a>
+
+      <a href="{{ url_for('search_doctors', specialization='Pediatrics') }}" class="card" style="text-align: center; padding: 1.5rem 1rem; border-radius: var(--radius-lg); text-decoration: none;">
+        <div style="font-size: 2.25rem; margin-bottom: 0.75rem;">👶</div>
+        <h4 style="font-size: 1rem; color: var(--slate-900);">Pediatrics</h4>
+        <small style="color: var(--teal-primary); font-weight: 600;">Child Care</small>
+      </a>
+
+      <a href="{{ url_for('search_doctors', specialization='Orthopedics') }}" class="card" style="text-align: center; padding: 1.5rem 1rem; border-radius: var(--radius-lg); text-decoration: none;">
+        <div style="font-size: 2.25rem; margin-bottom: 0.75rem;">🦴</div>
+        <h4 style="font-size: 1rem; color: var(--slate-900);">Orthopedics</h4>
+        <small style="color: var(--teal-primary); font-weight: 600;">Bones &amp; Joints</small>
+      </a>
+
+      <a href="{{ url_for('search_doctors', specialization='Dermatology') }}" class="card" style="text-align: center; padding: 1.5rem 1rem; border-radius: var(--radius-lg); text-decoration: none;">
+        <div style="font-size: 2.25rem; margin-bottom: 0.75rem;">✨</div>
+        <h4 style="font-size: 1rem; color: var(--slate-900);">Dermatology</h4>
+        <small style="color: var(--teal-primary); font-weight: 600;">Skin &amp; Hair</small>
+      </a>
+
+      <a href="{{ url_for('search_doctors', specialization='General Medicine') }}" class="card" style="text-align: center; padding: 1.5rem 1rem; border-radius: var(--radius-lg); text-decoration: none;">
+        <div style="font-size: 2.25rem; margin-bottom: 0.75rem;">🩺</div>
+        <h4 style="font-size: 1rem; color: var(--slate-900);">General Medicine</h4>
+        <small style="color: var(--teal-primary); font-weight: 600;">Family Physician</small>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Doctors Section -->
+<section style="padding: 4.5rem 0; background: var(--white); border-top: 1px solid var(--slate-200); border-bottom: 1px solid var(--slate-200);">
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <span class="badge badge-completed" style="margin-bottom: 0.5rem;">Expert Doctors</span>
+        <h2 style="font-size: 2rem; font-weight: 800; color: var(--slate-900);">Featured Medical Specialists</h2>
+        <p style="color: var(--slate-500); margin-top: 0.25rem;">Verified credentials and stellar patient satisfaction records.</p>
+      </div>
+      <a href="{{ url_for('search_doctors') }}" class="btn btn-secondary">View All Doctors &rarr;</a>
+    </div>
+
+    <!-- Doctor Cards Grid -->
+    <div class="doctor-cards-grid">
+      {% for doctor in featured_doctors %}
+        <div class="doctor-card">
+          <div class="doctor-card-top">
+            <img src="{{ url_for('static', filename='images/avatars/' + (doctor.profile_image or 'default-doctor.svg')) }}" alt="{{ doctor.full_name }}" class="doctor-card-avatar">
+            <div class="doctor-card-title">
+              <h3>{{ doctor.full_name }}</h3>
+              <span class="specialty-badge">{{ doctor.specialization }}</span>
+            </div>
+          </div>
+          <div class="doctor-card-details">
+            <p>🎓 <span>{{ doctor.qualification }} ({{ doctor.experience_years }} yrs exp)</span></p>
+            <p>🏥 <span>{{ doctor.hospital_clinic }}</span></p>
+            <p>📍 <span>{{ doctor.address }}</span></p>
+          </div>
+          <div class="doctor-card-footer">
+            <div class="fee-tag">₹{{ "%.2f"|format(doctor.consultation_fee) }} <small>/ visit</small></div>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="{{ url_for('doctor_profile', doctor_id=doctor.id) }}" class="btn btn-light btn-sm">Profile</a>
+              <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary btn-sm">Book Slot</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section style="padding: 4.5rem 0; background: var(--teal-bg);">
+  <div class="container">
+    <div style="text-align: center; max-width: 600px; margin: 0 auto 3rem;">
+      <span class="badge badge-confirmed" style="margin-bottom: 0.5rem;">Seamless Process</span>
+      <h2 style="font-size: 2rem; font-weight: 800; color: var(--slate-900);">How MediSync Works</h2>
+      <p style="color: var(--slate-600); margin-top: 0.5rem;">Book your healthcare appointment in 4 simple and intuitive steps.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;">
+      <div class="card" style="text-align: center; padding: 2rem 1.5rem;">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--teal-soft); color: var(--teal-dark); font-weight: 800; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">1</div>
+        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Find Your Doctor</h3>
+        <p style="font-size: 0.875rem; color: var(--slate-600);">Filter by department, experience, consultation fee, or clinic location to find the perfect specialist.</p>
+      </div>
+
+      <div class="card" style="text-align: center; padding: 2rem 1.5rem;">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--blue-soft); color: var(--blue-primary); font-weight: 800; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">2</div>
+        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Select Date &amp; Slot</h3>
+        <p style="font-size: 0.875rem; color: var(--slate-600);">Pick from real-time available time slots. Zero double booking guarantee prevents overlapping visits.</p>
+      </div>
+
+      <div class="card" style="text-align: center; padding: 2rem 1.5rem;">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--teal-soft); color: var(--teal-dark); font-weight: 800; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">3</div>
+        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Confirm &amp; Receive Slip</h3>
+        <p style="font-size: 0.875rem; color: var(--slate-600);">Choose In-Clinic or Tele-Consultation. Get an instant digital appointment slip and dashboard alerts.</p>
+      </div>
+
+      <div class="card" style="text-align: center; padding: 2rem 1.5rem;">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--blue-soft); color: var(--blue-primary); font-weight: 800; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">4</div>
+        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Attend &amp; Get Care</h3>
+        <p style="font-size: 0.875rem; color: var(--slate-600);">Visit the clinic or join the tele-health room. Doctors add prescriptions and diagnosis directly to your records.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section style="padding: 4.5rem 0; background: linear-gradient(135deg, var(--teal-primary), #0284c7); color: var(--white); text-align: center;">
+  <div class="container">
+    <h2 style="font-size: 2.25rem; font-weight: 800; color: var(--white); margin-bottom: 1rem;">Ready to Experience Smart Healthcare?</h2>
+    <p style="font-size: 1.1rem; max-width: 650px; margin: 0 auto 2rem; opacity: 0.95;">
+      Join thousands of satisfied patients and modern doctors taking control of their healthcare appointments.
+    </p>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+      <a href="{{ url_for('patient_register') }}" class="btn btn-secondary btn-lg" style="background: var(--white); color: var(--teal-primary);">Create Free Patient Account</a>
+      <a href="{{ url_for('doctor_register') }}" class="btn btn-light btn-lg" style="background: rgba(255,255,255,0.15); color: var(--white); border-color: rgba(255,255,255,0.3);">Register as Medical Doctor</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

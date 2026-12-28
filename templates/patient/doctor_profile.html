@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ doctor.full_name }} – Profile &amp; Availability | MediSync{% endblock %}
+
+{% block content %}
+<section style="background: linear-gradient(135deg, var(--teal-bg) 0%, var(--blue-bg) 100%); padding: 3rem 0; border-bottom: 1px solid var(--slate-200);">
+  <div class="container">
+    <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
+      <img src="{{ url_for('static', filename='images/avatars/' + (doctor.profile_image or 'default-doctor.svg')) }}" alt="{{ doctor.full_name }}" style="width: 130px; height: 130px; border-radius: 50%; border: 4px solid var(--white); box-shadow: var(--shadow-md); object-fit: cover;">
+      
+      <div style="flex-grow: 1;">
+        <span class="specialty-badge" style="font-size: 0.9rem; padding: 0.3rem 0.85rem;">{{ doctor.specialization }}</span>
+        <h1 style="font-size: 2.25rem; font-weight: 800; color: var(--slate-900); margin: 0.35rem 0;">{{ doctor.full_name }}</h1>
+        <p style="font-size: 1.05rem; color: var(--slate-600); font-weight: 500;">
+          🎓 {{ doctor.qualification }} • <strong>{{ doctor.experience_years }} Years Clinical Experience</strong>
+        </p>
+        <p style="color: var(--slate-500); font-size: 0.925rem; margin-top: 0.25rem;">
+          🏥 {{ doctor.hospital_clinic }} • 📍 {{ doctor.address }}
+        </p>
+      </div>
+
+      <div style="text-align: right;">
+        <div class="fee-tag" style="font-size: 1.75rem; margin-bottom: 0.5rem;">
+          ₹{{ "%.2f"|format(doctor.consultation_fee) }}
+          <small style="font-size: 0.9rem; display: block; color: var(--slate-500);">Per Consultation</small>
+        </div>
+        <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary btn-lg">
+          📅 Book Appointment
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding: 3.5rem 0;">
+  <div class="container">
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2.5rem;" class="hero-grid">
+      <!-- Left Column: Biography & Expertise -->
+      <div>
+        <div class="card" style="margin-bottom: 2rem;">
+          <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--slate-900); margin-bottom: 1rem; border-bottom: 1px solid var(--slate-100); padding-bottom: 0.75rem;">
+            About Dr. {{ doctor.full_name }}
+          </h3>
+          <p style="font-size: 0.95rem; line-height: 1.8; color: var(--slate-700);">
+            {{ doctor.bio or 'Experienced specialist providing high quality, patient-centered medical consultations. Committed to evidence-based healthcare practice and clear patient communication.' }}
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--slate-900); margin-bottom: 1rem; border-bottom: 1px solid var(--slate-100); padding-bottom: 0.75rem;">
+            Consultation Types Offered
+          </h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div style="padding: 1.25rem; background: var(--teal-bg); border-radius: var(--radius-md); border-left: 4px solid var(--teal-primary);">
+              <h4 style="color: var(--teal-dark); margin-bottom: 0.25rem;">🏥 In-Clinic Physical Visit</h4>
+              <p style="font-size: 0.85rem; color: var(--slate-600);">Direct evaluation at {{ doctor.hospital_clinic }}. Follow hospital guidelines on arrival.</p>
+            </div>
+            <div style="padding: 1.25rem; background: var(--blue-bg); border-radius: var(--radius-md); border-left: 4px solid var(--blue-primary);">
+              <h4 style="color: var(--blue-hover); margin-bottom: 0.25rem;">🎥 Online Tele-Consultation</h4>
+              <p style="font-size: 0.85rem; color: var(--slate-600);">Encrypted high-definition video consultation from the comfort of your home.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Doctor Weekly Working Schedule -->
+      <div>
+        <div class="card">
+          <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--slate-900); margin-bottom: 1rem; border-bottom: 1px solid var(--slate-100); padding-bottom: 0.75rem;">
+            Weekly Clinic Schedule
+          </h3>
+
+          {% if schedules %}
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              {% for s in schedules %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--slate-50); border-radius: var(--radius-md); border: 1px solid var(--slate-200);">
+                  <strong style="color: var(--slate-800); font-size: 0.9rem;">{{ s.day_of_week }}</strong>
+                  <span class="badge badge-confirmed" style="font-size: 0.75rem;">
+                    {{ s.start_time }} – {{ s.end_time }}
+                  </span>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p style="color: var(--slate-500); font-size: 0.875rem;">No set schedule published. Contact clinic for timing details.</p>
+          {% endif %}
+
+          <div style="margin-top: 1.75rem; text-align: center;">
+            <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary" style="width: 100%;">
+              Book Next Available Slot
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

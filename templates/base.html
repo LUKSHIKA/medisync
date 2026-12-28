@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MediSync – Smart Healthcare Appointment System{% endblock %}</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+  
+  <!-- Inter Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+  
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="{{ url_for('index') }}" class="brand-logo">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="MediSync Logo">
+      </a>
+
+      <!-- Desktop Links -->
+      <ul class="nav-links" id="navLinks">
+        <li><a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
+        <li><a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint == 'about' %}active{% endif %}">About Us</a></li>
+        <li><a href="{{ url_for('search_doctors') }}" class="nav-link {% if request.endpoint == 'search_doctors' %}active{% endif %}">Find Doctors</a></li>
+        <li><a href="{{ url_for('contact') }}" class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}">Contact</a></li>
+      </ul>
+
+      <!-- User Actions / Profile Dropdown -->
+      <div class="nav-actions">
+        {% if session.get('user_id') %}
+          <!-- Logged in state -->
+          <div class="user-menu">
+            <button class="user-btn" id="userDropdownBtn">
+              {% if session.get('role') == 'doctor' %}
+                <img src="{{ url_for('static', filename='images/avatars/' + (session.get('profile_image') or 'default-doctor.svg')) }}" alt="Doctor">
+                <span>Dr. {{ session.get('user_name', 'Doctor') }}</span>
+              {% elif session.get('role') == 'admin' %}
+                <img src="{{ url_for('static', filename='images/avatars/default-doctor.svg') }}" alt="Admin">
+                <span>Admin ({{ session.get('user_name', 'Admin') }})</span>
+              {% else %}
+                <img src="{{ url_for('static', filename='images/avatars/default-patient.svg') }}" alt="Patient">
+                <span>{{ session.get('user_name', 'Patient') }}</span>
+              {% endif %}
+              <span style="font-size: 0.75rem;">▼</span>
+            </button>
+
+            <div class="dropdown-menu" id="userDropdownMenu">
+              <div class="dropdown-header">
+                <strong>{{ session.get('user_name') }}</strong>
+                <p>{{ session.get('user_email') }}</p>
+                <span class="badge badge-confirmed" style="margin-top: 4px;">{{ session.get('role')|upper }}</span>
+              </div>
+
+              {% if session.get('role') == 'patient' %}
+                <a href="{{ url_for('patient_dashboard') }}" class="dropdown-item">📊 My Dashboard</a>
+                <a href="{{ url_for('patient_appointments') }}" class="dropdown-item">📅 My Appointments</a>
+                <a href="{{ url_for('search_doctors') }}" class="dropdown-item">🔍 Book New Appointment</a>
+              {% elif session.get('role') == 'doctor' %}
+                <a href="{{ url_for('doctor_dashboard') }}" class="dropdown-item">📊 Doctor Dashboard</a>
+                <a href="{{ url_for('doctor_appointments') }}" class="dropdown-item">📅 Manage Appointments</a>
+                <a href="{{ url_for('doctor_availability') }}" class="dropdown-item">⏰ Availability Slots</a>
+                <a href="{{ url_for('doctor_profile_edit') }}" class="dropdown-item">👤 Edit Profile</a>
+              {% elif session.get('role') == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}" class="dropdown-item">⚙️ Admin Control Center</a>
+                <a href="{{ url_for('admin_doctors') }}" class="dropdown-item">🩺 Manage Doctors</a>
+                <a href="{{ url_for('admin_patients') }}" class="dropdown-item">👥 Manage Patients</a>
+                <a href="{{ url_for('admin_appointments') }}" class="dropdown-item">📋 All Appointments</a>
+              {% endif %}
+
+              <div class="dropdown-divider"></div>
+              <a href="{{ url_for('logout') }}" class="dropdown-item" style="color: var(--danger);">🚪 Sign Out</a>
+            </div>
+          </div>
+        {% else %}
+          <!-- Guest state: Login Options -->
+          <a href="{{ url_for('patient_login') }}" class="btn btn-light btn-sm">Patient Login</a>
+          <a href="{{ url_for('doctor_login') }}" class="btn btn-secondary btn-sm">Doctor Portal</a>
+          <a href="{{ url_for('search_doctors') }}" class="btn btn-primary btn-sm">Book Appointment</a>
+        {% endif %}
+
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <span>{{ message }}</span>
+            <button class="alert-close" aria-label="Close">&times;</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content Block -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Modern Healthcare Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Brand Info -->
+        <div class="footer-brand">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="MediSync" style="filter: brightness(0) invert(1); height: 38px; margin-bottom: 1rem;">
+          <p>
+            MediSync is a next-generation smart healthcare appointment platform connecting patients with trusted, verified medical professionals. Simplifying appointments, avoiding double-bookings, and saving lives.
+          </p>
+          <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
+            <span class="badge badge-confirmed">B.Tech Project 2026</span>
+            <span class="badge badge-completed">Flask + MySQL</span>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="footer-title">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            <li><a href="{{ url_for('about') }}">About Us</a></li>
+            <li><a href="{{ url_for('search_doctors') }}">Find Doctors</a></li>
+            <li><a href="{{ url_for('contact') }}">Contact &amp; Emergency</a></li>
+          </ul>
+        </div>
+
+        <!-- For Patients & Doctors -->
+        <div>
+          <h4 class="footer-title">Portals</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('patient_login') }}">Patient Login</a></li>
+            <li><a href="{{ url_for('patient_register') }}">Patient Registration</a></li>
+            <li><a href="{{ url_for('doctor_login') }}">Doctor Login</a></li>
+            <li><a href="{{ url_for('doctor_register') }}">Doctor Registration</a></li>
+            <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact & Emergency -->
+        <div class="footer-contact">
+          <h4 class="footer-title">24/7 Helpline</h4>
+          <p>📞 Emergency: <strong>1800-123-HEALTH</strong></p>
+          <p>📧 Support: <strong>support@medisync.health</strong></p>
+          <p>📍 Location: <strong>Sector 62, Noida, NCR, India</strong></p>
+          <p style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--teal-light);">
+            ⚡ 100% Guaranteed instant appointment confirmation
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 MediSync – Smart Healthcare Appointment System. All rights reserved.</p>
+        <p>Built with Python Flask, MySQL, HTML5 &amp; CSS3 for B.Tech Data Science Project.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

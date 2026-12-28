@@ -1,0 +1,27 @@
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Environment & secrets
+.env
+.env.*
+
+# Local SQLite database (auto-created & seeded on startup)
+medisync.db
+
+# Generated academic report / presentation files
+PROJECT_REPORT.html
+PROJECT_REPORT.md
+PROJECT_REPORT.pdf
+PRESENTATION.html
+MediSync_Presentation.pptx
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

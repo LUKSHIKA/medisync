@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Login – MediSync Healthcare{% endblock %}
+
+{% block content %}
+<section style="padding: 4rem 0; min-height: calc(100vh - 200px); display: flex; align-items: center; background: linear-gradient(135deg, var(--teal-bg) 0%, var(--blue-bg) 100%);">
+  <div class="container" style="max-width: 480px;">
+    <div class="card" style="padding: 2.5rem; box-shadow: var(--shadow-xl); border-radius: var(--radius-lg);">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--teal-soft); color: var(--teal-primary); font-size: 1.75rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+          👤
+        </div>
+        <h2 style="font-size: 1.65rem; font-weight: 800; color: var(--slate-900);">Patient Login</h2>
+        <p style="font-size: 0.9rem; color: var(--slate-500); margin-top: 0.35rem;">Access your appointments, health history, and prescriptions</p>
+      </div>
+
+      <!-- Quick Demo Account Helper -->
+      <div style="background: var(--blue-bg); border: 1px solid var(--blue-soft); border-radius: var(--radius-md); padding: 0.85rem; margin-bottom: 1.5rem; font-size: 0.825rem; color: var(--blue-hover);">
+        <strong>💡 Demo Patient Account:</strong><br>
+        Email: <code>aarav.sharma@example.com</code><br>
+        Password: <code>patient123</code>
+        <button type="button" onclick="fillPatientDemo()" class="btn btn-light btn-sm" style="margin-top: 0.4rem; padding: 0.2rem 0.5rem; font-size: 0.75rem;">⚡ Auto-Fill Demo</button>
+      </div>
+
+      <form action="{{ url_for('patient_login') }}" method="POST">
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" id="loginEmail" name="email" class="form-control" placeholder="name@example.com" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" id="loginPassword" name="password" class="form-control" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 0.5rem;">
+          Sign In to Patient Portal
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--slate-200); font-size: 0.9rem; color: var(--slate-600);">
+        Don't have an account yet? 
+        <a href="{{ url_for('patient_register') }}" style="font-weight: 700; color: var(--teal-primary);">Register as Patient</a>
+        <br><br>
+        Are you a medical practitioner? 
+        <a href="{{ url_for('doctor_login') }}" style="font-weight: 600; color: var(--blue-primary);">Doctor Login &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function fillPatientDemo() {
+  document.getElementById('loginEmail').value = 'aarav.sharma@example.com';
+  document.getElementById('loginPassword').value = 'patient123';
+}
+</script>
+{% endblock %}
