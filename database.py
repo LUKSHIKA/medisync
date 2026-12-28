@@ -135,6 +135,42 @@ def execute_db(query, args=()):
     finally:
         conn.close()
 
+def _split_sql_statements(sql_content):
+    """Split a SQL script into individual statements on ';' outside quotes and comments."""
+    statements = []
+    current = []
+    in_single = False
+    i = 0
+    length = len(sql_content)
+    while i < length:
+        ch = sql_content[i]
+        # Skip single-line '--' comments when not inside quotes
+        if not in_single and ch == '-' and i + 1 < length and sql_content[i + 1] == '-':
+            newline_idx = sql_content.find('\n', i)
+            if newline_idx == -1:
+                break
+            i = newline_idx + 1
+            continue
+        if ch == "'":
+            # Handle escaped single quotes ('')
+            if in_single and i + 1 < length and sql_content[i + 1] == "'":
+                current.append("''")
+                i += 2
+                continue
+            in_single = not in_single
+        if ch == ';' and not in_single:
+            stmt = ''.join(current).strip()
+            if stmt:
+                statements.append(stmt)
+            current = []
+        else:
+            current.append(ch)
+        i += 1
+    tail = ''.join(current).strip()
+    if tail:
+        statements.append(tail)
+    return statements
+
 def init_db(force_reinit=False):
     """
     Initializes tables and seeds initial data if not already done.
@@ -181,16 +217,11 @@ def init_db(force_reinit=False):
                 conn = get_connection()
                 with conn.cursor() as cur:
                     with open(schema_file, 'r', encoding='utf-8') as f:
-                        sql_content = f.read()
-                        # Execute statements separated by semicolons
-                        statements = [s.strip() for s in sql_content.split(';') if s.strip()]
-                        for stmt in statements:
-                            if not stmt.upper().startswith('CREATE DATABASE') and not stmt.upper().startswith('USE'):
+                        for stmt in _split_sql_statements(f.read()):
+                            if not stmt.upper().startswith('CREATE DATABASE') and not stmt.upper().startswith('USE '):
                                 cur.execute(stmt)
                     with open(seed_file, 'r', encoding='utf-8') as f:
-                        seed_content = f.read()
-                        statements = [s.strip() for s in seed_content.split(';') if s.strip()]
-                        for stmt in statements:
+                        for stmt in _split_sql_statements(f.read()):
                             cur.execute(stmt)
                 conn.close()
                 print("[MediSync DB] MySQL initialization complete with seed data!")
