@@ -7,6 +7,7 @@ Provides parameterized query execution, dictionary results, and automatic table 
 import os
 import sqlite3
 import re
+import datetime
 from config import Config
 
 # Attempt to import PyMySQL if available
@@ -76,13 +77,24 @@ def get_connection():
         conn.execute("PRAGMA foreign_keys = ON;")
         return conn
 
-def dict_from_row(row):
-    """Convert sqlite3.Row or dict to standard Python dictionary."""
+def _normalize_row(row):
+    """Convert sqlite3.Row or dict to standard dict, normalizing MySQL TIME values to 'HH:MM'."""
     if row is None:
         return None
-    if isinstance(row, dict):
-        return row
-    return dict(row)
+    d = row if isinstance(row, dict) else dict(row)
+    for k, v in d.items():
+        if isinstance(v, datetime.timedelta):
+            total_seconds = int(v.total_seconds())
+            hours, remainder = divmod(total_seconds, 3600)
+            minutes = remainder // 60
+            d[k] = f"{hours:02d}:{minutes:02d}"
+        elif isinstance(v, datetime.time):
+            d[k] = v.strftime('%H:%M')
+    return d
+
+def dict_from_row(row):
+    """Convert sqlite3.Row or dict to standard Python dictionary."""
+    return _normalize_row(row)
 
 def query_db(query, args=(), one=False):
     """
@@ -99,13 +111,14 @@ def query_db(query, args=(), one=False):
             cur.execute(sqlite_query, args)
             rv = cur.fetchall()
             cur.close()
-            results = [dict_from_row(r) for r in rv]
+            results = [_normalize_row(r) for r in rv]
             return (results[0] if results else None) if one else results
         else:
             with conn.cursor() as cur:
                 cur.execute(query, args)
                 rv = cur.fetchall()
-                return (rv[0] if rv else None) if one else rv
+                results = [_normalize_row(r) for r in rv]
+                return (results[0] if results else None) if one else results
     finally:
         conn.close()
 
